@@ -1,0 +1,69 @@
+ANIMORA — comment le mettre en ligne et publier des animés
+===========================================================
+
+1) METTRE LE SITE EN LIGNE (gratuit)
+   - Dézippe ce dossier.
+   - Va sur vercel.com, crée un projet et glisse-y TOUT le dossier.
+   - Donne le nom "animora" : ton lien sera animora.vercel.app.
+   - Sur Android (Chrome) : menu ⋮ > "Installer l'application".
+   - Pour un vrai fichier .apk : pwabuilder.com avec ton lien Vercel.
+
+2) MODE LOCAL (par défaut, sans rien configurer)
+   Tout marche déjà, mais les comptes et les animés que tu publies ne sont visibles
+   que sur TON téléphone. C'est pratique pour tester l'espace admin.
+
+3) POUR QUE TOUT LE MONDE VOIE TES ANIMÉS (gratuit)
+   a. Crée un compte sur supabase.com > "New project".
+   b. Menu "SQL Editor" > colle le contenu de supabase.sql > "Run".
+   c. Menu "Project Settings" > "API" : copie "Project URL" et la clé "anon public".
+   d. Ouvre config.js et colle-les dans SUPABASE_URL et SUPABASE_ANON_KEY.
+      (Ne mets JAMAIS la clé "service_role".)
+   e. Menu "Authentication" > "Providers" > "Email" : GARDE "Confirm email" activé.
+      C'est ce qui empêche quelqu'un d'autre de se faire passer pour l'admin.
+   f. Remets les fichiers sur Vercel (redéploie).
+   g. Sur le site : crée un compte avec mpiekonare06@gmail.com, confirme l'e-mail reçu,
+      connecte-toi : le menu ☰ affiche "Admin".
+
+4) PUBLIER UN ANIMÉ (menu ☰ > Admin > "+ Ajouter un animé")
+   - Affiche (photo), titre, description, genres, année.
+   - Statut : "Bientôt disponible" (avec date de sortie) ou "Disponible".
+   - Épisodes : numéro, titre, LIEN de la vidéo.
+       Liens acceptés : lien direct https://…mp4 (ou .webm), YouTube, Vimeo, Google Drive
+       (partagé en "Tout le monde avec le lien"). Si tu parlais de Catbox : colle le lien
+       direct du fichier (https://files.catbox.moe/xxxx.mp4).
+   - Sous-titres : "+ Sous-titre" puis choisis la langue et un fichier .srt ou .vtt.
+     Le spectateur choisit sa langue de sous-titres sous la vidéo.
+   - Case "Autoriser le téléchargement" : bouton Télécharger (liens directs .mp4 seulement).
+   - Le bouton "Partager" de la fiche copie/partage le lien de l'animé.
+
+5) LIMITES À CONNAÎTRE
+   - Les sous-titres et le bouton Télécharger ne marchent pas avec YouTube/Vimeo/Drive.
+   - Le site ne stocke pas les vidéos : il lit le lien que tu donnes (garde-les en ligne).
+   - Les favoris restent sur l'appareil de chaque personne.
+   - Ne publie que des vidéos dont tu as les droits (ou une licence). Sinon les hébergeurs
+     peuvent suspendre ton site.
+
+
+6) CODE DE VÉRIFICATION PAR E-MAIL (connexion / inscription / mot de passe oublié)
+   Le site demande un code reçu par e-mail. Il faut Supabase pour que l'e-mail parte vraiment.
+   Sans Supabase (mode local), le code s'affiche à l'écran : c'est juste une démo.
+   Dans Supabase > Authentication > Emails > Templates, pour CHAQUE modèle
+   (Confirm signup, Magic Link, Reset Password) mets le code dans le texte :
+       Ton code Animora : {{ .Token }}
+   Supabase > Project Settings > Authentication : tu peux passer la longueur du code à 6.
+   IMPORTANT : l'envoi intégré de Supabase est limité à quelques e-mails par heure.
+   Pour de vrais utilisateurs, ajoute un SMTP gratuit (ex. Brevo ou Resend) dans
+   Authentication > SMTP Settings.
+
+7) L'APK (téléchargement direct, sans Google Play)
+   Le bouton « Lecture E1 » demande l'application. Je n'ai pas pu fabriquer l'APK moi-même ici,
+   voici comment l'obtenir en 5 minutes, gratuitement :
+   a. Mets d'abord le site en ligne (étape 1) sur animora.vercel.app.
+   b. Va sur pwabuilder.com, colle ton lien, clique "Package for stores" > Android > "Generate".
+   c. Télécharge le zip : il contient animora.apk (ou app-release-signed.apk) et assetlinks.json.
+   d. Renomme l'apk en animora.apk et mets-le à la racine du dossier du site.
+      Mets assetlinks.json dans un dossier .well-known/ (sinon l'app affichera une barre d'adresse).
+   e. Redéploie sur Vercel. Le bouton "Télécharger l'APK" du site télécharge ce fichier.
+   Sur le téléphone : ouvre le fichier téléchargé et autorise "installer depuis cette source".
+   Note : le blocage "lecture dans l'app seulement" est côté navigateur ; il décourage les gens
+   mais n'est pas une vraie protection (le lien vidéo reste ouvrable par quelqu'un de technique).

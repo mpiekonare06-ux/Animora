@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1638">
+<title>Animora</title>
+<meta name="description" content="Animora : découvre, cherche et garde tes animés favoris.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+<button class="hbtn" id="bMenu" aria-expanded="false" aria-controls="pMenu" data-i18n-aria="menu">
+<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+<a class="logo" href="#/" aria-label="Animora">
+<svg width="38" height="38" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#7C4DFF"/><path d="M32 92 L60 28 L88 92" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polygon points="54,62 54,82 70,72" fill="#FF5C7A"/></svg>
+<div>Ani<span>mora</span></div>
+</a>
+<div class="sp"></div>
+<a class="hbtn" id="bSearch" href="#/search" data-i18n-aria="search">
+<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+</a>
+<button class="hbtn" id="bAcc" aria-expanded="false" aria-controls="pAcc" data-i18n-aria="account">
+</button>
+</header>
+
+<nav class="panel" id="pMenu" aria-label="Menu"></nav>
+<div class="panel acc" id="pAcc"></div>
+
+<nav id="tabbar" aria-label="Navigation"></nav>
+<main id="main">
+<div id="view"></div>
+<footer>
+<div class="wrap">
+<div class="flogo">
+<svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#7C4DFF"/><path d="M32 92 L60 28 L88 92" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polygon points="54,62 54,82 70,72" fill="#FF5C7A"/></svg>
+<div>Ani<span>mora</span></div>
+</div>
+<p data-i18n="tagline"></p>
+<button class="lang" id="bLang">
+<svg class="ic" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+<span id="langName"></span>
+</button>
+<div class="fcols">
+<div><h3 data-i18n="explore"></h3>
+<a class="fl" href="#/popular" data-i18n="popular"></a>
+<a class="fl" href="#/season" data-i18n="simulcast"></a>
+<a class="fl" href="#/schedule" data-i18n="schedule"></a></div>
+<div><h3 data-i18n="resources"></h3>
+<button class="fl" data-info="about" data-i18n="about"></button>
+<button class="fl" data-info="faq" data-i18n="faq"></button></div>
+<div><h3 data-i18n="account"></h3>
+<a class="fl" href="#/signup" data-i18n="create"></a>
+<a class="fl" href="#/login" data-i18n="login"></a></div>
+<div><h3 data-i18n="dl_apps"></h3>
+<a class="dapp" href="animora.apk" download="Animora.apk"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg>APK Android</a></div>
+</div>
+<div class="copy">YUKI X DRACULA · © Animora · Jikan / MyAnimeList</div>
+</div>
+</footer>
+</main>
+
+<dialog id="dDetail" aria-labelledby="dTitle">
+<button class="x" data-close aria-label="×">×</button>
+<div class="dlg">
+<img id="dImg" alt="">
+<div class="info">
+<h2 id="dTitle"></h2>
+<div class="sb" id="dSub"></div>
+<div class="tags" id="dTags"></div>
+<p class="syn" id="dSyn"></p>
+<div class="acts">
+<button class="btn fav" id="dFav" aria-pressed="false"></button>
+<a class="btn alt" id="dWatch" target="_blank" rel="noopener noreferrer" data-i18n="watch"></a>
+<a class="btn alt" id="dTrailer" target="_blank" rel="noopener noreferrer" hidden data-i18n="trailer"></a>
+</div>
+</div>
+</div>
+</dialog>
+
+<dialog id="dApp" aria-labelledby="apTitle">
+<button class="x" data-close aria-label="×">×</button>
+<div class="apk">
+<svg class="big" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="30" fill="#7C4DFF"/><path d="M32 92 L60 28 L88 92" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polygon points="54,62 54,82 70,72" fill="#FF5C7A"/></svg>
+<h2 id="apTitle" data-i18n="app_title"></h2>
+<p data-i18n="app_text"></p>
+<a class="btn" id="apDl" href="animora.apk" download="Animora.apk" data-i18n="app_dl"></a>
+<ol><li data-i18n="app_s1"></li><li data-i18n="app_s2"></li><li data-i18n="app_s3"></li></ol>
+</div>
+</dialog>
+
+<dialog id="dLang" class="langd" aria-labelledby="lTitle">
+<button class="x" data-close aria-label="×">×</button>
+<div class="hd" id="lTitle"></div>
+<div id="lList"></div>
+</dialog>
+
+<dialog id="dOpt" aria-labelledby="oTitle">
+<button class="x" data-close aria-label="×">×</button>
+<div class="info-b"><h2 id="oTitle"></h2><div id="oBody"></div></div>
+</dialog>
+
+<dialog id="dInfo">
+<button class="x" data-close aria-label="×">×</button>
+<div class="info-b"><h2 id="iTitle"></h2><p id="iText"></p></div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="i18n2.js"></script>
+<script src="data.js"></script>
+<script src="studio.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n3.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script src="appmode.js"></script>
+<script src="boot.js"></script>
+
+</body>
+</html>
