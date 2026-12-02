@@ -18,7 +18,7 @@ Object.assign(Auth, {
         if (kind === 'signup'){
           const r = await sbPost('signup', { email, password:d.pass, data:{ name:email.split('@')[0] } });
           if (rateLimited(r)) return { error:'wait' };
-          if (!r.ok){ return { error: /already|registered/i.test(JSON.stringify(r.j)) ? 'exists' : 'bad' }; }
+          if (!r.ok){ const m = String(r.j.msg || r.j.message || r.j.error_description || r.j.error_code || r.status); return { error: /already|registered/i.test(m) ? 'exists' : 'signup', detail:m.slice(0, 140) }; }
           if (r.j.identities && r.j.identities.length === 0) return { error:'exists' };
           if (r.j.access_token){ saveSb(r.j); adoptGuestFavs(email); return { ok:true, done:true }; } // confirmation e-mail désactivée côté Supabase
         } else if (kind === 'login'){
@@ -27,7 +27,7 @@ Object.assign(Auth, {
           if (!r.ok) return { error:'bad' };
           const o = await sbPost('otp', { email, create_user:false });
           if (rateLimited(o)) return { error:'wait' };
-          if (!o.ok) return { error:'bad' };
+          if (!o.ok) return { error:'signup', detail:String(o.j.msg || o.j.message || o.status).slice(0, 140) };
         } else {
           const r = await sbPost('recover', { email });
           if (rateLimited(r)) return { error:'wait' };
@@ -116,7 +116,7 @@ function renderAuth(kind, parent){
   }
   const pillBtn = txt => el('button', { class:'pill', type:'submit' }, txt);
   const err = el('div', { class:'aerr', role:'alert' });
-  const errMsg = k => t({ exists:'err_exists', bad:'err_bad', net:'err_net', wait:'err_wait', code:'err_code', pwd:'err_pwd' }[k] || 'err_net');
+  const errMsg = (k, d) => t({ exists:'err_exists', bad:'err_bad', net:'err_net', wait:'err_wait', code:'err_code', pwd:'err_pwd', signup:'err_signup' }[k] || 'err_net') + (d ? ' (' + d + ')' : '');
 
   function drawForm(){
     const [fe, ie] = field('aEmail', t('email_l'), 'email', { inputmode:'email', autocomplete:'email' });
@@ -135,7 +135,7 @@ function renderAuth(kind, parent){
       if (!EMAIL_RE.test(email)){ err.textContent = t('err_email'); return; }
       if (ip && (kind === 'signup' ? pass.length < 6 : !pass)){ err.textContent = t('err_pwd'); return; }
       pill.disabled = true; const r = await Auth.start(kind, { email, pass }); pill.disabled = false;
-      if (r.error){ err.textContent = errMsg(r.error); return; }
+      if (r.error){ err.textContent = errMsg(r.error, r.detail); return; }
       if (r.done){ location.hash = '#/'; refreshAll(); return; }
       demo = r.code || null; step = 'code'; drawCode();
     });
