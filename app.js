@@ -24,8 +24,15 @@ const chevron = () => { const s = document.createElementNS('http://www.w3.org/20
 
 /* ---------- API avec file d'attente (limite Jikan) ---------- */
 const cache = new Map(); let lastCall = 0;
-async function api(path){
-  if (cache.has(path)) return cache.get(path);
+const PK = 'animora_c_';
+const pget = path => { try { const v = JSON.parse(localStorage.getItem(PK + path)); return v && Date.now() - v.t < 864e5 ? v : null; } catch(e){ return null; } };
+function pset(path, j){
+  if (!/^\/(top|seasons|schedules)\b/.test(path)) return;
+  const v = JSON.stringify({ t:Date.now(), j }); if (v.length > 250000) return;
+  try { localStorage.setItem(PK + path, v); }
+  catch(e){ try { Object.keys(localStorage).filter(k => k.startsWith(PK)).forEach(k => localStorage.removeItem(k)); localStorage.setItem(PK + path, v); } catch(_){} }
+}
+async function fetchApi(path){
   for (let i = 0; i < 3; i++){
     const wait = Math.max(0, lastCall + 420 - Date.now());
     lastCall = Date.now() + wait;
@@ -33,15 +40,22 @@ async function api(path){
     const r = await fetch(API + path);
     if (r.status === 429){ await sleep(1200); continue; }
     if (!r.ok) throw new Error(r.status);
-    const j = await r.json(); cache.set(path, j); return j;
+    const j = await r.json(); cache.set(path, j); pset(path, j); return j;
   }
   throw new Error('rate');
+}
+/* Les listes d'accueil sont gardées sur l'appareil : affichage immédiat, mise à jour en arrière-plan. */
+async function api(path){
+  if (cache.has(path)) return cache.get(path);
+  const p = pget(path);
+  if (p){ cache.set(path, p.j); if (Date.now() - p.t > 18e5) fetchApi(path).catch(() => {}); return p.j; }
+  return fetchApi(path);
 }
 function norm(a){
   const j = a.images && a.images.jpg || {};
   return { id:a.mal_id, title:a.title_english || a.title, original:a.title, image:j.large_image_url || j.image_url || '',
     type:a.type || '', score:a.score, episodes:a.episodes, year:a.year || (a.aired && a.aired.prop && a.aired.prop.from && a.aired.prop.from.year) || null,
-    genres:(a.genres || []).map(g => g.name), synopsis:a.synopsis || '', trailer:a.trailer && a.trailer.url || '' };
+    genres:(a.genres || []).map(g => g.name), synopsis:a.synopsis || '', trailer:a.trailer && a.trailer.url || '', rating:a.rating || '' };
 }
 
 /* ---------- Compte (stocké sur l'appareil) ---------- */
@@ -84,12 +98,12 @@ const P = {
 const goto = h => () => { closePanels(); location.hash = h; };
 function buildAccount(){
   const u = me();
-  bAcc.replaceChildren(...(u ? [el('span', { class:'avt', style:'background:' + profColor(curProf()) }, dispName().slice(0, 1)), el('span', { class:'caret' })] : [icon(P.user)]));
+  bAcc.replaceChildren(...(u ? [avt(curProf()), el('span', { class:'caret' })] : [icon(P.user)]));
   const row = (ic, label, fn, sub) => el('button', { class:'row ico', type:'button', onclick:fn }, icon(ic), el('span', null, label, sub ? el('small', null, sub) : null));
   if (u){
-    const pf = curProf(), pen = el('button', { class:'pen', type:'button', 'aria-label':t('edit'), onclick:goto('#/profiles') }, icon(PI.pen));
+    const pf = curProf(), pen = el('button', { class:'pen', type:'button', 'aria-label':t('edit'), onclick:goto(pf ? '#/profile/' + pf.id : '#/profiles') }, icon(PI.pen));
     pAcc.replaceChildren(...[
-      el('div', { class:'pacc-top' }, el('span', { class:'avt', style:'background:' + profColor(pf) }, dispName().slice(0, 1)), el('b', null, dispName()), pen),
+      el('div', { class:'pacc-top' }, avt(pf), el('b', null, dispName()), pen),
       el('hr'),
       row(PI.swap, t('switch_prof'), goto('#/profiles')),
       row(P.gear, t('settings'), goto('#/settings')),
@@ -204,7 +218,7 @@ function openOpts(kind){
     } }, lbl(l)))))));
   $('#dOpt').showModal();
 }
-function dedupe(list){ const s = new Set(); return list.filter(a => !s.has(a.id) && s.add(a.id)); }
+function dedupe(list){ const s = new Set(); return list.filter(a => !s.has(a.id) && s.add(a.id) && (typeof ageOk !== 'function' || ageOk(a))); }
 
 /* liste paginée */
 function pagedList(host, path, my, rend){
@@ -230,7 +244,7 @@ const sfw = '&sfw=true';
 
 async function route(){
   closePanels(); buildMenu();
-  const my = ++token; const h = location.hash || '#/'; const [, r, arg] = h.split('/');
+  const my = ++token; const h = location.hash || '#/'; const [, r, arg, arg2] = h.split('/');
   const app = inApp(); document.body.classList.toggle('appmode', app); document.body.classList.toggle('apphome', app && (!r || r === 'account')); buildTabs(r);
   document.body.classList.toggle('authmode', r === 'login' || r === 'signup' || r === 'forgot');
   view.replaceChildren(); window.scrollTo(0, 0);
@@ -238,17 +252,20 @@ async function route(){
   if (!r){
     if (app) appHero(my);
     else view.append(el('div', { class:'wrap hero' }, el('h1', null, t('h1a') + ' ', el('em', null, t('h1b'))), el('p', null, t('h1p'))));
-    const sec = title => { const w = el('div', { class:'wrap' }, el('h2', { class:'t' }, title)); view.append(w); return w; };
-    const own = await ownList(); if (my !== token) return;
-    const soon = own.filter(x => x.status === 'coming'), live = own.filter(x => x.status !== 'coming');
-    if (soon.length) sec(t('soon')).append(hrow(soon));
-    if (live.length) sec(t('mine')).append(hrow(live));
-    const a = sec(t('top')), b = sec(t('latest'));
+    const sec = (title, parent) => { const w = el('div', { class:'wrap' }, el('h2', { class:'t' }, title)); (parent || view).append(w); return w; };
+    const skel = () => el('div', { class:'skrow' }, [1, 2, 3, 4, 5].map(() => el('i')));
+    const holdSoon = el('div'), holdMine = el('div'); view.append(holdSoon, holdMine);
+    const a = sec(t('top')), b = sec(t('latest')); a.append(skel()); b.append(skel());
+    ownList().then(own => {
+      if (my !== token) return;
+      const soon = own.filter(x => x.status === 'coming'), live = own.filter(x => x.status !== 'coming');
+      if (soon.length) sec(t('soon'), holdSoon).append(hrow(soon));
+      if (live.length) sec(t('mine'), holdMine).append(hrow(live));
+    });
     try {
-      const j1 = await api('/top/anime?filter=bypopularity&limit=12' + sfw); if (my !== token) return;
-      a.append(hrow(dedupe(j1.data.map(norm))));
-      const j2 = await api('/seasons/now?limit=12' + sfw); if (my !== token) return;
-      b.append(hrow(dedupe(j2.data.map(norm))));
+      const [j1, j2] = await Promise.all([api('/top/anime?filter=bypopularity&limit=12' + sfw), api('/seasons/now?limit=12' + sfw)]); if (my !== token) return;
+      a.querySelector('.skrow').remove(); b.querySelector('.skrow').remove();
+      a.append(hrow(dedupe(j1.data.map(norm)))); b.append(hrow(dedupe(j2.data.map(norm))));
     } catch(e){ if (my === token) view.append(el('p', { class:'msg' }, t('error'))); }
   }
   else if (r === 'new'){ view.append(wrap); wrap.append(el('h2', { class:'t' }, t('new'))); pagedList(wrap, '/seasons/now?limit=24' + sfw, my); }
@@ -327,6 +344,7 @@ async function route(){
   else if (r === 'settings'){ view.append(wrap); renderSettings(wrap, arg); }
   else if (r === 'history'){ view.append(wrap); renderHistory(wrap); }
   else if (r === 'profiles'){ view.append(wrap); renderProfiles(wrap); }
+  else if (r === 'profile'){ view.append(wrap); renderProfileEdit(wrap, arg || 'new'); }
   else if (r === 'notifications'){ view.append(wrap); renderNotifications(wrap, my); }
   else if (r === 'gift'){ view.append(wrap); renderGift(wrap); }
   else if (r === 't'){ view.append(wrap); await renderTitle(wrap, arg, my); }

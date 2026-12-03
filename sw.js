@@ -1,4 +1,4 @@
-const CACHE = 'animora-v6';
+const CACHE = 'animora-v7';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'appmode.js', 'boot.js', 'auth.js', 'i18n.js', 'i18n2.js', 'i18n3.js', 'i18n4.js', 'profiles.js', 'data.js', 'studio.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

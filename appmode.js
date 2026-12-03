@@ -15,7 +15,7 @@ function buildTabs(r){
     tab('#/favs', AI.list, t('tab_list'), cur === 'favs'),
     tab('#/az', AI.nav, t('nav'), cur === 'az'),
     tab('#/search', AI.search, t('search'), cur === 'search'),
-    tab('#/account', '', t('tab_acc'), cur === 'account' || cur === 'settings' || cur === 'history', el('span', { class:'avt' }, u ? dispName().slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'))));
+    tab('#/account', '', t('tab_acc'), cur === 'account' || cur === 'settings' || cur === 'history', u ? avt(curProf()) : el('span', { class:'avt' }, icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'))));
 }
 
 async function appHero(my){
@@ -58,21 +58,34 @@ function renderAccount(wrap){
   wrap.className = ''; const u = me();
   const row = (label, val, fn) => el('button', { class:'arow2', type:'button', onclick:fn }, el('span', null, label), val ? el('em', null, val) : null, icon(AI.chev));
   const sec = txt => el('div', { class:'asec' }, txt);
-  const head = el('div', { class:'ahead' }, el('div', { class:'abig' }, u ? dispName().slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7')), u ? el('b', null, dispName()) : el('b', null, t('tab_acc')));
+  const pref = store.get('animora_pref', {});
+  const tgl = (label, key, def) => { const c = el('input', { type:'checkbox', class:'tgl', 'aria-label':label }); c.checked = pref[key] === undefined ? def : !!pref[key]; c.addEventListener('change', () => { pref[key] = c.checked; store.set('animora_pref', pref); }); return el('div', { class:'arow2 tgrow' }, el('span', null, label), c); };
   if (!u){
-    wrap.append(head, el('div', { class:'alist2' }, el('p', { class:'msg' }, t('guest_t')),
+    const head0 = el('div', { class:'ahead' }, el('div', { class:'abig' }, icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7')), el('b', null, t('tab_acc')));
+    wrap.append(head0, el('div', { class:'alist2' }, el('p', { class:'msg' }, t('guest_t')),
       el('a', { class:'apill solid', href:'#/login' }, t('login')), el('a', { class:'apill', href:'#/signup' }, t('create'))),
       el('div', { class:'alist2' }, row(t('lang'), (LANGS.find(l => l[0] === lang) || [0, ''])[1], () => $('#bLang').click()), row(t('faq'), '', () => openInfo('faq'))));
     return;
   }
+  const p = curProf(), audioNames = { ja:'日本語', fr:'Français', en:'English', es:'Español', pt:'Português', ar:'العربية' };
+  const head = el('div', { class:'pk-banner acc-banner', style:'background:' + BGS[p.bg] },
+    el('button', { class:'pe-av', type:'button', 'aria-label':t('pf_edit_title'), onclick:() => { location.hash = '#/profile/' + p.id; } }, avt(p, 'pav big'), el('i', null, icon(PI.pen))), el('b', null, p.name));
   wrap.append(head, el('div', { class:'alist2' },
+    row(t('switch_prof'), '', () => { location.hash = '#/profiles'; }),
+    pinRow(),
+    sec(p.name),
+    row(t('pf_age'), p.age, openAgePicker),
+    row(t('aud_lang'), audioNames[pref.audio || 'fr'], () => { location.hash = '#/settings/prefs'; }),
+    row(t('pref_ad'), '', () => { location.hash = '#/settings/prefs'; }),
+    row(t('sub_lang_sme'), (LANGS.find(l => l[2] === (store.get('animora_sublang', '') || '')) || LANGS.find(l => l[0] === lang) || [0, ''])[1], () => { location.hash = '#/settings/prefs'; }),
+    tgl(t('pf_hoh'), 'sme', false),
+    sec(t('pf_sub_row')),
+    row(t('pf_sub_row'), t('pf_sub_val'), () => { location.hash = '#/settings/sub'; }),
+    sec(t('my_account')),
     row(t('history'), '', () => { location.hash = '#/history'; }),
     row(t('watchlist'), '', () => { location.hash = '#/favs'; }),
-    row(t('switch_prof'), '', () => { location.hash = '#/profiles'; }),
     row(t('notifications'), '', () => { location.hash = '#/notifications'; }),
-    sec(dispName()),
     row(t('disp_lang'), (LANGS.find(l => l[0] === lang) || [0, ''])[1], () => $('#bLang').click()),
-    row(t('sub_lang'), (LANGS.find(l => l[2] === (store.get('animora_sublang', '') || '')) || LANGS.find(l => l[0] === lang) || [0, ''])[1], () => { location.hash = '#/settings/prefs'; }),
     sec(t('acc_sec')),
     row(t('email_tab'), u.email, () => { location.hash = '#/settings/email'; }),
     row(t('pwd_tab'), '', () => { location.hash = '#/settings/password'; }),
