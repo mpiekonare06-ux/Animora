@@ -15,7 +15,7 @@ function buildTabs(r){
     tab('#/favs', AI.list, t('tab_list'), cur === 'favs'),
     tab('#/az', AI.nav, t('nav'), cur === 'az'),
     tab('#/search', AI.search, t('search'), cur === 'search'),
-    tab('#/account', '', t('tab_acc'), cur === 'account' || cur === 'settings' || cur === 'history', el('span', { class:'avt' }, u ? u.name.slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'))));
+    tab('#/account', '', t('tab_acc'), cur === 'account' || cur === 'settings' || cur === 'history', el('span', { class:'avt' }, u ? dispName().slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'))));
 }
 
 async function appHero(my){
@@ -58,7 +58,7 @@ function renderAccount(wrap){
   wrap.className = ''; const u = me();
   const row = (label, val, fn) => el('button', { class:'arow2', type:'button', onclick:fn }, el('span', null, label), val ? el('em', null, val) : null, icon(AI.chev));
   const sec = txt => el('div', { class:'asec' }, txt);
-  const head = el('div', { class:'ahead' }, el('div', { class:'abig' }, u ? u.name.slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7')), u ? el('b', null, u.name) : el('b', null, t('tab_acc')));
+  const head = el('div', { class:'ahead' }, el('div', { class:'abig' }, u ? dispName().slice(0, 1) : icon('M12 4a4 4 0 100 8 4 4 0 000-8z|M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7')), u ? el('b', null, dispName()) : el('b', null, t('tab_acc')));
   if (!u){
     wrap.append(head, el('div', { class:'alist2' }, el('p', { class:'msg' }, t('guest_t')),
       el('a', { class:'apill solid', href:'#/login' }, t('login')), el('a', { class:'apill', href:'#/signup' }, t('create'))),
@@ -68,7 +68,9 @@ function renderAccount(wrap){
   wrap.append(head, el('div', { class:'alist2' },
     row(t('history'), '', () => { location.hash = '#/history'; }),
     row(t('watchlist'), '', () => { location.hash = '#/favs'; }),
-    sec(u.name),
+    row(t('switch_prof'), '', () => { location.hash = '#/profiles'; }),
+    row(t('notifications'), '', () => { location.hash = '#/notifications'; }),
+    sec(dispName()),
     row(t('disp_lang'), (LANGS.find(l => l[0] === lang) || [0, ''])[1], () => $('#bLang').click()),
     row(t('sub_lang'), (LANGS.find(l => l[2] === (store.get('animora_sublang', '') || '')) || LANGS.find(l => l[0] === lang) || [0, ''])[1], () => { location.hash = '#/settings/prefs'; }),
     sec(t('acc_sec')),

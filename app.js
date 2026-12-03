@@ -84,16 +84,21 @@ const P = {
 const goto = h => () => { closePanels(); location.hash = h; };
 function buildAccount(){
   const u = me();
-  bAcc.replaceChildren(...(u ? [el('span', { class:'avt' }, u.name.slice(0, 1)), el('span', { class:'caret' })] : [icon(P.user)]));
+  bAcc.replaceChildren(...(u ? [el('span', { class:'avt', style:'background:' + profColor(curProf()) }, dispName().slice(0, 1)), el('span', { class:'caret' })] : [icon(P.user)]));
   const row = (ic, label, fn, sub) => el('button', { class:'row ico', type:'button', onclick:fn }, icon(ic), el('span', null, label, sub ? el('small', null, sub) : null));
   if (u){
+    const pf = curProf(), pen = el('button', { class:'pen', type:'button', 'aria-label':t('edit'), onclick:goto('#/profiles') }, icon(PI.pen));
     pAcc.replaceChildren(...[
-      el('div', { class:'pacc-top' }, el('span', { class:'avt' }, u.name.slice(0, 1)), el('b', null, u.name)),
+      el('div', { class:'pacc-top' }, el('span', { class:'avt', style:'background:' + profColor(pf) }, dispName().slice(0, 1)), el('b', null, dispName()), pen),
       el('hr'),
+      row(PI.swap, t('switch_prof'), goto('#/profiles')),
       row(P.gear, t('settings'), goto('#/settings')),
       el('hr'),
       row(P.mark, t('watchlist'), goto('#/favs')),
       row(P.hist, t('history'), goto('#/history')),
+      el('hr'),
+      row(PI.bell, t('notifications'), goto('#/notifications')),
+      row(PI.gift, t('gift'), goto('#/gift'), t('gift_sub')),
       u.admin ? row(P.shield, t('admin'), goto('#/admin')) : null,
       el('hr'),
       row(P.out, t('logout'), () => { Auth.logout(); closePanels(); location.hash = '#/'; refreshAll(); })].filter(Boolean));
@@ -321,6 +326,9 @@ async function route(){
   else if (r === 'account'){ view.append(wrap); renderAccount(wrap); }
   else if (r === 'settings'){ view.append(wrap); renderSettings(wrap, arg); }
   else if (r === 'history'){ view.append(wrap); renderHistory(wrap); }
+  else if (r === 'profiles'){ view.append(wrap); renderProfiles(wrap); }
+  else if (r === 'notifications'){ view.append(wrap); renderNotifications(wrap, my); }
+  else if (r === 'gift'){ view.append(wrap); renderGift(wrap); }
   else if (r === 't'){ view.append(wrap); await renderTitle(wrap, arg, my); }
   else if (r === 'watch'){ view.append(wrap); await renderWatch(wrap, arg, h.split('/')[3], my); }
   else if (r === 'admin'){ view.append(wrap); await renderAdmin(wrap, my, arg); }

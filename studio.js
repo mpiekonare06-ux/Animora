@@ -124,33 +124,7 @@ async function renderWatch(wrap, id, num, my){
       el('span', { class:'epn' }, e.num), el('span', null, e.title || t('ep') + ' ' + e.num)))));
 }
 
-/* ---------- Paramètres (préférences, e-mail, mot de passe) et historique ---------- */
-function renderSettings(wrap, tab){
-  const u = me();
-  if (!u){ wrap.append(el('div', { class:'hint' }, el('span', null, t('search_hint')), el('button', { class:'btn', type:'button', onclick:() => openAuth('login') }, t('login')))); return; }
-  tab = ['prefs', 'email', 'password'].includes(tab) ? tab : 'prefs';
-  const tabs = el('div', { class:'stabs' }, [['prefs', 'prefs'], ['email', 'email_tab'], ['password', 'pwd_tab']].map(([k, l]) => el('a', { href:'#/settings/' + k, class:k === tab ? 'cur' : '' }, t(l))));
-  let card;
-  if (tab === 'prefs'){
-    const dsel = el('select', { 'aria-label':t('disp_lang') }, LANGS.map(([c, n]) => el('option', { value:c }, n))); dsel.value = lang;
-    dsel.addEventListener('change', () => setLang(dsel.value));
-    const ssel = el('select', { 'aria-label':t('sub_lang') }, LANGS.map(([c, n, code]) => el('option', { value:code }, n))); ssel.value = store.get('animora_sublang', '') || (LANGS.find(l => l[0] === lang) || [0, 0, 'en'])[2];
-    if (!ssel.value) ssel.selectedIndex = 0;
-    ssel.addEventListener('change', () => store.set('animora_sublang', ssel.value));
-    card = el('div', { class:'scard' }, el('h2', null, tt('settings_title', { name:u.name })), el('p', null, t('prefs_text')),
-      el('div', { class:'fld' }, el('label', null, t('disp_lang')), dsel), el('div', { class:'fld' }, el('label', null, t('sub_lang')), ssel));
-  } else if (tab === 'email'){
-    card = el('div', { class:'scard' }, el('h2', null, t('email_tab')),
-      el('div', { class:'srow' }, el('div', { class:'lb' }, t('cur_email')), el('div', { class:'sval' }, u.email)),
-      el('div', { class:'verif ok' }, '✓ ' + t('verified')));
-  } else {
-    const msg = el('div', { class:'aerr' });
-    const b = el('button', { class:'pill acc', type:'button' }, t('reset_pwd'));
-    b.addEventListener('click', async () => { b.disabled = true; const r = await startPasswordReset(); b.disabled = false; if (r && r.error) msg.textContent = t(r.error === 'wait' ? 'err_wait' : 'err_net'); });
-    card = el('div', { class:'scard' }, el('h2', null, t('pwd_tab')), el('p', null, t('pwd_change_text')), b, msg);
-  }
-  wrap.append(el('div', { class:'set' }, el('h1', null, t('settings')), tabs, card));
-}
+/* ---------- Historique (les paramètres sont dans profiles.js) ---------- */
 function renderHistory(wrap){
   wrap.append(el('h2', { class:'t' }, t('history')));
   if (!me()){ wrap.append(el('div', { class:'hint' }, el('span', null, t('search_hint')), el('button', { class:'btn', type:'button', onclick:() => openAuth('login') }, t('login')))); return; }

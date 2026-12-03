@@ -261,14 +261,25 @@ body.authmode main{padding-top:0;background:#000}
 
 /* Paramètres / historique */
 .set{max-width:760px;margin:0 auto;padding:22px 16px 10px}
-.set h1{font-size:22px;font-weight:700;margin:6px 0 16px}
-.stabs{display:flex;gap:18px;border-bottom:1px solid #2b2b2b;margin-bottom:16px;overflow-x:auto}
-.stabs a{padding:10px 2px;color:#a9a2cc;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap}
-.stabs a.cur{color:#fff;box-shadow:inset 0 -2px var(--violet)}
-.scard{background:#262626;padding:24px 20px;text-align:center}
-.scard h2{font-size:19px;margin:0 0 8px}.scard p{color:#a9a2cc;margin:0 0 18px;font-size:13.5px}
-.scard .fld{text-align:start}
-.scard select{width:100%;background:none;border:0;border-bottom:1px solid #555;border-radius:0;font-size:15px;font-weight:700;padding:10px 0}
+.set h1{font-size:26px;font-weight:700;margin:6px 0 16px}.set h1.ctr{text-align:center}
+.stabs{display:flex;gap:16px;border-bottom:1px solid #2b2b2b;margin-bottom:18px;overflow-x:auto}
+.stabs a{padding:12px 2px;color:#a9a2cc;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.stabs a.cur{color:#fff;box-shadow:inset 0 -3px var(--violet)}
+.scard{background:#262626;padding:28px 22px 30px;text-align:start}
+.scard h2{font-size:26px;line-height:1.2;margin:0 0 10px;text-align:center}.scard>p{color:#a9a2cc;margin:0 0 22px;font-size:17px;text-align:center}
+.scard .fld{text-align:start;margin-bottom:22px}.scard .fld label{font-size:16px;color:#a9a2cc}
+.scard select,.scard input[type=text],.scard input[type=email],.scard input[type=password]{width:100%;background:none;border:0;border-bottom:1px solid #666;border-radius:0;font-size:22px;font-weight:700;padding:10px 0;color:#fff}
+.scard select option{font-size:16px;color:#000}
+.scard .small{font-size:16px;color:#e8e4fb;text-align:start;margin:4px 0 0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0 12px}
+.trow b{font-size:19px}
+.tdesc{margin:0 0 26px;color:#a9a2cc;font-size:16px;line-height:1.55;text-align:start}
+.olink{color:var(--violet-l);text-decoration:none}
+.sh{font-size:26px;margin:30px 0 14px;text-align:start}
+.tgl{-webkit-appearance:none;appearance:none;flex:none;width:62px;height:34px;border-radius:20px;border:2px solid #9a9a9a;background:transparent;position:relative;cursor:pointer;margin:0}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tgl:checked{background:var(--violet);border-color:var(--violet)}.tgl:checked::after{left:31px}
+.scard .pill{width:100%;margin-top:6px}
 .srow{text-align:start;margin-top:18px}
 .srow .lb{font-size:12.5px;color:#a9a2cc}
 .sval{font-size:16px;margin:4px 0 12px}
@@ -362,3 +373,43 @@ body.apphome main{padding-top:0}
 .asec{color:#a9a2cc;font-size:15px;padding:26px 0 6px}
 .aver{text-align:center;color:#cfc9ee;font-size:13px;padding:26px 0;display:flex;flex-direction:column;gap:12px}
 .aver a{color:var(--violet-l);font-weight:700;font-size:15px;text-decoration:none}
+
+/* Menu du compte et profils */
+.pacc-top{position:relative}.pacc-top b{font-size:22px;flex:1}.pacc-top .avt{width:64px;height:64px;font-size:26px}
+.pen{background:none;border:0;color:#d9d4f5;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}.pen svg{width:24px;height:24px}
+.acc button.ico{font-size:20px!important;padding:20px 24px}.acc button.ico small{font-size:15px}
+.profs{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:20px}
+.pcell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.prof{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;color:#fff}
+.prof b{font-size:17px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pav{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:700;text-transform:uppercase;border:3px solid transparent;background:#2a2554}
+.prof.cur .pav{border-color:#fff}
+.prof.add .pav{background:none;border:3px dashed #7d76a8;color:#cfc9ee}
+.pact{display:flex;gap:6px}.pbtn{background:none;border:0;color:#a9a2cc;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}.pbtn svg{width:20px;height:20px}
+.nlist{display:flex;flex-direction:column;gap:2px}
+.nitem{display:flex;gap:14px;align-items:center;padding:16px 4px;border-bottom:1px solid #272048;text-decoration:none;color:#fff}
+.nitem svg{width:30px;height:30px;flex:none;color:var(--violet-l)}.nitem img{width:56px;height:80px;object-fit:cover;border-radius:6px;flex:none}
+.nitem b{font-size:17px}.nitem p{margin:4px 0 0;color:#a9a2cc;font-size:15px}
+
+.acc button.ico small{display:block;margin-top:2px;line-height:1.4}
+
+.sbar{display:flex;align-items:center;gap:12px;background:none;border:0;color:#a9a2cc;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:12px 4px;cursor:pointer}
+.sbar .caret{margin:0}
+.smenu{position:fixed;inset:0;z-index:60;background:#262626;overflow:auto}
+.smh{display:flex;align-items:center;justify-content:space-between;background:#141414;padding:0 20px;height:84px;font-size:22px}
+.smx{background:none;border:0;color:#fff;font-size:44px;line-height:1;cursor:pointer;width:56px;height:56px}
+.smg{padding:20px 28px 8px}.smg h3{font-size:26px;margin:14px 0 14px}
+.smg a{display:block;padding:15px 0;color:#a9a2cc;text-decoration:none;font-size:21px}
+.smg a.cur{color:#fff}
+
+/* Écran de chargement (cercle qui tourne) */
+#boot{position:fixed;inset:0;z-index:100;background:#000;transition:opacity .35s}
+#boot.off{opacity:0;pointer-events:none}
+#boot .bh{height:var(--h);background:var(--hdr);display:flex;align-items:center;gap:14px;padding:0 18px;opacity:.55}
+#boot .bb{width:26px;height:18px;border-block:3px solid #3a3366;position:relative}
+#boot .bb::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:3px solid #3a3366}
+#boot .bh svg{filter:saturate(.3) brightness(.6)}
+#boot .sp{flex:1}
+#boot .bc{width:34px;height:34px;border-radius:50%;background:#12102a}#boot .bc.big{width:48px;height:48px}
+#boot .spin{position:absolute;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:6px solid rgba(124,77,255,.18);border-top-color:#7c4dff;animation:bspin .9s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
