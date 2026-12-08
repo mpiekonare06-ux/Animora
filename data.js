@@ -50,7 +50,8 @@ async function sb(path, opts){
   const tok = await Auth.token();
   const r = await fetch(CFG.SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opts, { headers:Object.assign({ apikey:CFG.SUPABASE_ANON_KEY, Authorization:'Bearer ' + (tok || CFG.SUPABASE_ANON_KEY), 'Content-Type':'application/json' }, (opts && opts.headers) || {}) }));
   if (!r.ok) throw new Error((await r.text()) || String(r.status));
-  return r.status === 204 ? null : r.json();
+  const txt = await r.text(); // un ajout réussi peut répondre sans contenu (201 vide)
+  return txt ? JSON.parse(txt) : null;
 }
 const LIST_COLS = 'id,created_at,title,description,poster,genres,year,status,release_date';
 const localTitles = () => kv.get('animora_titles', []);
