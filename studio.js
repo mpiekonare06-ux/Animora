@@ -230,6 +230,33 @@ function adminForm(host, x0){
     sel.addEventListener('change', () => { s.lang = sel.value; s.label = LANGS.find(l => l[2] === s.lang)[1]; });
     return sel;
   }
+  /* Envoi d'une vidéo depuis le téléphone vers Supabase Storage (bucket « videos », admin seulement, 50 Mo max en gratuit). */
+  function upBtn(inputEl, setUrl){
+    const st = el('span', { class:'sst' });
+    const f = el('input', { type:'file', accept:'video/mp4,video/*', hidden:'' });
+    const b = el('button', { class:'btn alt sm', type:'button' }, '📤 Envoyer une vidéo depuis mon téléphone');
+    b.addEventListener('click', () => f.click());
+    f.addEventListener('change', async () => {
+      const fl = f.files[0]; if (!fl) return;
+      if (!REMOTE){ st.textContent = 'Il faut Supabase pour envoyer une vidéo.'; return; }
+      if (fl.size > 50 * 1024 * 1024){ st.textContent = 'Fichier trop gros (' + Math.round(fl.size / 1048576) + ' Mo). Maximum 50 Mo.'; return; }
+      const tok = await Auth.token(); if (!tok){ st.textContent = 'Reconnecte-toi puis réessaie.'; return; }
+      const name = Date.now() + '-' + fl.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const xhr = new XMLHttpRequest(); b.disabled = true;
+      xhr.open('POST', CFG.SUPABASE_URL + '/storage/v1/object/videos/' + name);
+      xhr.setRequestHeader('apikey', CFG.SUPABASE_ANON_KEY); xhr.setRequestHeader('Authorization', 'Bearer ' + tok);
+      xhr.setRequestHeader('Content-Type', fl.type || 'video/mp4'); xhr.setRequestHeader('x-upsert', 'false');
+      xhr.upload.onprogress = e => { if (e.lengthComputable) st.textContent = 'Envoi… ' + Math.round(e.loaded / e.total * 100) + ' %'; };
+      xhr.onerror = () => { b.disabled = false; st.textContent = 'Échec de l’envoi (réseau).'; };
+      xhr.onload = () => {
+        b.disabled = false;
+        if (xhr.status >= 200 && xhr.status < 300){ const u = CFG.SUPABASE_URL + '/storage/v1/object/public/videos/' + name; setUrl(u); inputEl.value = u; st.textContent = '✓ Vidéo envoyée'; }
+        else st.textContent = 'Erreur ' + xhr.status + ' : ' + (xhr.responseText || '').slice(0, 160);
+      };
+      st.textContent = 'Envoi… 0 %'; xhr.send(fl);
+    });
+    return el('div', { class:'subrow' }, b, st, f);
+  }
   function drawEps(){
     epBox.replaceChildren(...x.episodes.map((ep, i) => {
       ep.subs = ep.subs || [];
@@ -243,7 +270,7 @@ function adminForm(host, x0){
         const ls = el('select', { 'aria-label':'Qualité' }, ['1080p', '720p', '480p', '360p'].map(v => el('option', { value:v }, v))); ls.value = q.label || '480p'; q.label = ls.value; ls.addEventListener('change', () => { q.label = ls.value; });
         const u = el('input', { type:'url', placeholder:'https://… lien .mp4 de cette qualité', value:q.url || '' }); u.addEventListener('input', () => { q.url = u.value.trim(); });
         const rm = el('button', { class:'btn alt sm', type:'button', 'aria-label':'Retirer cette qualité' }, '×'); rm.addEventListener('click', () => { ep.q.splice(j, 1); drawQBox(); });
-        return el('div', { class:'subrow' }, ls, u, rm);
+        return el('div', { class:'subrow' }, ls, u, upBtn(u, v => { q.url = v; }), rm);
       }));
       drawQBox();
       const addQ = el('button', { class:'btn alt sm', type:'button' }, '+ Ajouter une autre qualité (.mp4)'); addQ.addEventListener('click', () => { ep.q.push({ label:'480p', url:'' }); drawQBox(); });
@@ -261,6 +288,7 @@ function adminForm(host, x0){
       return el('div', { class:'epblock' },
         el('div', { class:'eprow2' }, lab('N°', num, 'narrow'), lab('Titre', ttl)),
         lab('Lien de la vidéo', url),
+        upBtn(url, v => { ep.url = v; }),
         lab('Qualité de ce lien (pour les liens .mp4)', ql),
         el('div', null, el('strong', null, 'Autres qualités (facultatif)'), el('p', { class:'msg' }, 'Le menu ⚙ Qualité du lecteur ne marche qu’avec des liens .mp4 directs. YouTube gère sa propre qualité.'), qBox, addQ),
         el('label', { class:'chk' }, dl, ' Autoriser le téléchargement'),
